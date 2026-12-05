@@ -1,46 +1,49 @@
-/* Fineliner-Stil wie in den Reels: Papier, schwarze Tinte, Rot als Korrekturstift. Sonst keine Farben (außer Mana). */
-@font-face { font-family: 'Fineliner'; src: url('schrift/ArchitectsDaughter-Regular.ttf') format('truetype'); font-display: swap; }
-:root { color-scheme: light; --bg: #F7F5EF; --fl: #FCFBF7; --rand: #141414; --txt: #141414; --leise: #3f3d39; --akzent: #D7372B; --gefahr: #D7372B; --krakel: 14px 10px 16px 9px / 10px 15px 9px 14px; }
-/* Dunkel: gleicher Stil, wie weiße Kreide auf schwarzem Papier. Gilt bei Wahl „Dunkel“ oder bei „System“ mit dunklem Handy. */
-@media (prefers-color-scheme: dark) { :root:not([data-thema="hell"]) { color-scheme: dark; --bg: #141414; --fl: #1d1c1a; --rand: #F2EFE7; --txt: #F2EFE7; --leise: #c9c5bb; --akzent: #E5483B; --gefahr: #E5483B; } }
-:root[data-thema="dunkel"] { color-scheme: dark; --bg: #141414; --fl: #1d1c1a; --rand: #F2EFE7; --txt: #F2EFE7; --leise: #c9c5bb; --akzent: #E5483B; --gefahr: #E5483B; }
+/* Klarer Stil: weißes Papier, gerade schwarze Linien, Rot nur für Auswahl. Sonst keine Farben (außer Mana). */
+@font-face { font-family: 'Space Grotesk'; src: url('schrift/SpaceGrotesk.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('schrift/SpaceMono-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Mono'; src: url('schrift/SpaceMono-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+:root { color-scheme: light; --bg: #FFFFFF; --fl: #FFFFFF; --rand: #111111; --txt: #111111; --leise: #444444; --akzent: #D7372B; --auf-akzent: #111111; --gefahr: #D7372B; --mono: 'Space Mono', ui-monospace, monospace; }
+/* Dunkel: gleicher Stil umgedreht, weiße Linien auf Schwarz, im Rot weiße Schrift. Gilt bei Wahl „Dunkel“ oder bei „System“ mit dunklem Handy. */
+@media (prefers-color-scheme: dark) { :root:not([data-thema="hell"]) { color-scheme: dark; --bg: #111111; --fl: #111111; --rand: #FFFFFF; --txt: #FFFFFF; --leise: #CCCCCC; --akzent: #D7372B; --auf-akzent: #FFFFFF; --gefahr: #E5483B; } }
+:root[data-thema="dunkel"] { color-scheme: dark; --bg: #111111; --fl: #111111; --rand: #FFFFFF; --txt: #FFFFFF; --leise: #CCCCCC; --akzent: #D7372B; --auf-akzent: #FFFFFF; --gefahr: #E5483B; }
 * { box-sizing: border-box; }
-/* Die Handschrift hat nur eine Strichstärke: ein Rand in Schriftfarbe macht sie dicker, ohne dass sich Größen oder Abstände ändern. */
-body { margin: 0; background: var(--bg); color: var(--txt); font: 22px/1.45 'Fineliner', 'Comic Sans MS', cursive; -webkit-text-stroke: .5px currentColor; }
+body { margin: 0; background: var(--bg); color: var(--txt); font: 19px/1.4 'Space Grotesk', system-ui, sans-serif; }
+/* Kleine Hinweise in Schreibmaschinen-Schrift. */
+.klein, label, legend, #meldung, #sync, .vorschlaege small { font-family: var(--mono); }
 header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: var(--bg); border-bottom: 2px solid var(--rand); z-index: 1; }
-#titel { font-size: 24px; }
+#titel { font-size: 22px; font-weight: 700; }
 header > span:last-child { display: flex; gap: 6px; flex-shrink: 0; margin-left: 10px; }
 main { padding: 16px 16px 180px; max-width: 560px; margin: 0 auto; }
 nav { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 2px solid var(--rand); }
 #knoepfe { display: flex; gap: 10px; max-width: 560px; margin: 0 auto; }
 #knoepfe button { flex: 1; }
 #meldung { margin: 0 auto 8px; max-width: 560px; color: var(--leise); min-height: 1.4em; }
-h2 { margin: 0 0 12px; }
-h3 { margin: 22px 0 8px; font-size: 25px; color: var(--leise); font-weight: 500; }
-.klein { color: var(--leise); font-size: 20px; margin: 12px 0 6px; }
-button { font: inherit; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: var(--krakel); min-height: 56px; padding: 8px 14px; cursor: pointer; }
+h2 { margin: 0 0 12px; font-weight: 700; }
+h3 { margin: 22px 0 8px; font-size: 21px; font-weight: 700; }
+.klein { color: var(--leise); font-size: 15px; margin: 12px 0 6px; }
+button { font: inherit; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: 0; min-height: 56px; padding: 8px 14px; cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
-.haupt { background: var(--txt); border-color: var(--txt); color: var(--bg); }
+.haupt { background: var(--txt); border-color: var(--txt); color: var(--bg); font-weight: 700; }
 .gefahr { border-color: var(--gefahr); color: var(--gefahr); border-style: dashed; }
 .klein-btn { min-height: 44px; padding: 4px 12px; }
 .raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
 .liste { display: grid; gap: 8px; }
 .liste .wahl { text-align: left; }
 .kacheln { display: grid; gap: 8px; margin-top: 8px; }
-/* Alles in cqi = Prozent der Kachelbreite: Rand (7 %) und Schrift (15 %, ein 10-Buchstaben-Wort passt noch in eine Zeile) wachsen und schrumpfen gemeinsam mit der Kachel. */
+/* Alles in cqi = Prozent der Kachelbreite: Rand (7 %) und Schrift (13 %, ein 10-Buchstaben-Wort passt noch in eine Zeile) wachsen und schrumpfen gemeinsam mit der Kachel. */
 .kacheln .wahl { aspect-ratio: 1; container-type: inline-size; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
-.kacheln .wahl span { padding: 7cqi; font-size: 15cqi; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.kacheln .wahl span { padding: 7cqi; font-size: 13cqi; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
 .kacheln .wahl[hidden] { display: none; }
 .kacheln.gross { grid-template-columns: repeat(2, 1fr); }
 .kacheln.mittel { grid-template-columns: repeat(3, 1fr); }
 .kacheln.kompakt { grid-template-columns: repeat(3, 1fr); }
 .kacheln.kompakt .wahl { aspect-ratio: 3 / 2; }
 .kacheln.kompakt .wahl span { -webkit-line-clamp: 3; }
-.wahl.an { background: var(--akzent); border-color: var(--akzent); color: #fff; }
-label { display: block; margin: 14px 0 6px; color: var(--leise); font-size: 20px; }
-input, textarea { display: block; width: 100%; margin-top: 6px; font: inherit; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: var(--krakel); padding: 14px; }
-fieldset { border: 2px solid var(--rand); border-radius: var(--krakel); margin: 16px 0; padding: 4px 14px 14px; }
-legend { padding: 0 6px; color: var(--leise); }
+.wahl.an { background: var(--akzent); border-color: var(--akzent); color: var(--auf-akzent); font-weight: 700; }
+label { display: block; margin: 14px 0 6px; color: var(--leise); font-size: 15px; }
+input, textarea { display: block; width: 100%; margin-top: 6px; font: inherit; font-family: 'Space Grotesk', system-ui, sans-serif; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: 0; padding: 14px; }
+fieldset { border: 2px solid var(--rand); border-radius: 0; margin: 16px 0; padding: 4px 14px 14px; }
+legend { padding: 0 6px; font-weight: 700; }
 .farben { display: flex; gap: 6px; margin-top: 10px; }
 .farbe { flex: 1; min-height: 48px; padding: 0; font-weight: 700; }
 .farbe.an.fW { background: #f3edd2; color: #222; }
@@ -51,15 +54,15 @@ legend { padding: 0 6px; color: var(--leise); }
 .farbe.an.fC { background: #a9a9a9; color: #222; }
 .ergebnis { font-size: 26px; text-align: center; }
 .weiter { display: grid; gap: 10px; margin-top: 20px; }
-#sync { position: sticky; top: 65px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg); color: var(--akzent); border-bottom: 2px dashed var(--akzent); font-size: 20px; }
+#sync { position: sticky; top: 65px; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg); color: var(--akzent); border-bottom: 2px dashed var(--akzent); font-size: 15px; }
 #sync[hidden] { display: none; }
 #sync button { min-height: 44px; }
 .vorschlaege { display: grid; gap: 4px; margin-top: 6px; }
-.vorschlaege button { text-align: left; min-height: 48px; font-size: 20px; }
-.vorschlaege small { color: var(--leise); font-size: 16px; }
+.vorschlaege button { text-align: left; min-height: 48px; font-size: 18px; }
+.vorschlaege small { color: var(--leise); font-size: 13px; }
 /* Notizfeld füllt den Platz bis zu den Knöpfen unten. */
 textarea[data-pfad="notizen"] { height: calc(100dvh - 235px); min-height: 200px; }
-dialog { background: var(--fl); color: var(--txt); border: 2px solid var(--rand); border-radius: var(--krakel); max-width: 480px; width: calc(100% - 32px); padding: 20px; }
-dialog::backdrop { background: rgba(20,20,20,.45); }
+dialog { background: var(--fl); color: var(--txt); border: 2px solid var(--rand); border-radius: 0; max-width: 480px; width: calc(100% - 32px); padding: 20px; }
+dialog::backdrop { background: rgba(17,17,17,.45); }
 dialog li { margin: 8px 0; }
 dialog button { width: 100%; margin-top: 12px; }
