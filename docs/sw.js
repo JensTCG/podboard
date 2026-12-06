@@ -1,6 +1,6 @@
 // Service Worker: App-Dateien offline verfügbar machen.
 // Erst Netz (damit Updates sofort ankommen), nach 4 s oder offline aus dem Cache.
-const CACHE = 'podboard-v27';
+const CACHE = 'podboard-v28';
 const DATEIEN = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'schrift/SpaceGrotesk.ttf', 'schrift/SpaceMono-Regular.ttf', 'schrift/SpaceMono-Bold.ttf'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', e => e.waitUntil(
 ));
 
 self.addEventListener('fetch', e => {
-  // Nur eigene Dateien; Anfragen an Google/Scryfall laufen normal.
+  // Nur eigene Dateien; Anfragen an Google laufen normal.
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // no-cache: beim Server nachfragen statt bis zu 10 Min. alte Browser-Kopie zu nehmen, damit Updates sofort ankommen.
   const netz = fetch(e.request.url, { cache: 'no-cache' }).then(r => {

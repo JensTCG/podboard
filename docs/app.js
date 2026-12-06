@@ -514,9 +514,8 @@ document.addEventListener('change', e => {
 });
 
 // ---------- Vorschläge beim Tippen ----------
-// Eigene Liste statt <datalist>: große Tipp-Flächen und Scryfall-Treffer, die sich beim Tippen aktualisieren.
+// Eigene Liste statt <datalist>: große Tipp-Flächen, die sich beim Tippen aktualisieren.
 const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-let scryTimer, scryAbbruch;
 
 function lokaleTreffer(quelle, q) {
   const liste = quelle === 'commander' ? daten.commander.map(c => c[0]) : quelle === 'orte' ? daten.orte : daten.pauperGegner;
@@ -530,29 +529,15 @@ function lokaleTreffer(quelle, q) {
   return abc([...vorne, ...mitte].filter(x => norm(x) !== n).slice(0, 8));
 }
 
-function zeigeVorschlaege(input, werte, karten = []) {
+function zeigeVorschlaege(input, werte) {
   document.querySelectorAll('.vorschlaege').forEach(b => { if (b.previousElementSibling !== input) b.remove(); });
   let box = input.nextElementSibling?.classList.contains('vorschlaege') ? input.nextElementSibling : null;
-  if (!werte.length && !karten.length) return box?.remove();
+  if (!werte.length) return box?.remove();
   if (!box) { box = document.createElement('div'); box.className = 'vorschlaege'; input.after(box); }
-  box.innerHTML = werte.map(w => `<button type="button" data-vorschlag-wert="${esc(w)}">${esc(w)}</button>`).join('')
-    + karten.map(w => `<button type="button" data-vorschlag-wert="${esc(w)}" data-karte="1">${esc(w)} <small>Karte · Scryfall</small></button>`).join('');
+  box.innerHTML = werte.map(w => `<button type="button" data-vorschlag-wert="${esc(w)}">${esc(w)}</button>`).join('');
 }
 
-function vorschlagen(input) {
-  const quelle = input.dataset.vorschlag, q = input.value, lokal = lokaleTreffer(quelle, q);
-  zeigeVorschlaege(input, lokal);
-  clearTimeout(scryTimer); scryAbbruch?.abort();
-  if (quelle !== 'pauper' || q.trim().length < 3 || !navigator.onLine) return;
-  scryTimer = setTimeout(async () => {
-    scryAbbruch = new AbortController();
-    try {
-      const r = await fetch('https://api.scryfall.com/cards/autocomplete?q=' + encodeURIComponent(q.trim()), { signal: scryAbbruch.signal });
-      const karten = (await r.json()).data.filter(k => !lokal.includes(k)).slice(0, 6);
-      if (input.isConnected && input.value === q) zeigeVorschlaege(input, lokal, karten);
-    } catch { /* offline oder abgebrochen: lokale Vorschläge reichen */ }
-  }, 300);
-}
+const vorschlagen = input => zeigeVorschlaege(input, lokaleTreffer(input.dataset.vorschlag, input.value));
 
 document.addEventListener('focusin', e => { if (e.target.dataset?.vorschlag) vorschlagen(e.target); });
 
