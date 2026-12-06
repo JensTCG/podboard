@@ -211,7 +211,10 @@ function pauperHtml() {
 }
 
 const SCHRITTE = [
-  { titel: 'Format', html: () => kacheln('format', ['Commander', 'Pauper']),
+  { titel: 'Startseite', html: () => '<h2>Spiel eintragen</h2>' + kacheln('format', ['Commander', 'Pauper'])
+      + `<h2>Statistiken</h2><div class="kacheln gross">${['Commander', 'Pauper'].map(a =>
+        `<button class="wahl" data-aktion="statistik" data-art="${a}"><span>${a}</span></button>`).join('')}</div>
+      <button class="breit" data-aktion="statistik" data-art="Gesamt">Gesamt</button>`,
     fehlt: () => !spiel.format && 'Bitte Format wählen.' },
   { titel: 'Mit welchem Deck?', html: () => {
       const d = daten.decks.filter(x => x.Format === spiel.format).sort((a, b) => a.Deckname.localeCompare(b.Deckname, 'de'));
@@ -232,6 +235,62 @@ const SCHRITTE = [
     fehlt: () => '' },
 ];
 
+// ---------- Statistik ----------
+const prozent = (a, b) => b ? Math.round(a / b * 100) + ' %' : '–';
+const komma = x => x.toLocaleString('de', { maximumFractionDigits: 1 });
+const gruppiere = (liste, f) => liste.reduce((m, x) => m.set(f(x), [...(m.get(f(x)) || []), x]), new Map());
+const meiste = m => [...m].sort((a, b) => b[1].length - a[1].length);
+// Pauper-Match aus meiner Sicht: S, N oder D. „Ergebnis“ (2:1) zuerst, weil im Spiegelmatch der Gewinner wie mein Deck heißt.
+function pauperErgebnis(s) {
+  const m = /^(\d+):(\d+)$/.exec(s.ergebnis || '');
+  if (m) return +m[1] > +m[2] ? 'S' : +m[1] < +m[2] ? 'N' : 'D';
+  return s.gewinner === 'Draw' ? 'D' : s.gewinner === s.deck ? 'S' : 'N';
+}
+console.assert(pauperErgebnis({ deck: 'Tron', gewinner: 'Tron', ergebnis: '1:2' }) === 'N' && pauperErgebnis({ deck: 'Tron', gewinner: 'Draw' }) === 'D');
+
+function statCommander(spiele) {
+  const mit = spiele.filter(s => s.deck && +s.platz > 0);
+  if (!mit.length) return '<p>Noch keine Commander-Spiele mit Platzierung.</p>';
+  const plaetze = Math.max(4, ...mit.map(s => +s.platz));
+  return [...gruppiere(mit, s => s.deck)].map(([deck, l]) => ({ deck, l, schnitt: l.reduce((a, s) => a + +s.platz, 0) / l.length }))
+    .sort((a, b) => a.schnitt - b.schnitt)
+    .map(({ deck, l, schnitt }) => `<div class="karte"><h3><span>${esc(deck)}</span><span>Ø ${komma(schnitt)}</span></h3>
+      <div class="plaetze">${Array.from({ length: plaetze }, (_, i) => {
+        const n = l.filter(s => +s.platz === i + 1).length;
+        return `<div${i === 0 && n ? ' class="sieg"' : ''}><small>${i + 1}.</small>${n}</div>`;
+      }).join('')}</div>
+      <p class="klein">${l.length} Spiele · Ø = Durchschnittsplatz</p></div>`).join('');
+}
+
+function statPauper(spiele) {
+  const l = spiele.filter(s => s.deck).map(s => ({ ...s, e: pauperErgebnis(s) }));
+  if (!l.length) return '<p>Noch keine Pauper-Spiele.</p>';
+  const z = (x, e) => x.filter(s => s.e === e).length;
+  return meiste(gruppiere(l, s => s.deck)).map(([deck, x]) => `<div class="karte"><h3><span>${esc(deck)}</span><span>${prozent(z(x, 'S'), x.length)}</span></h3>
+      <p class="klein">${x.length} Spiele, davon ${z(x, 'S')} gewonnen, ${z(x, 'N')} verloren${z(x, 'D') ? `, ${z(x, 'D')} Draw` : ''}</p></div>`).join('')
+    + `<h3>Letzte 10 Spiele</h3><p class="klein">Neuestes links · S = Sieg, N = Niederlage, D = Draw</p>
+      <div class="form">${l.slice(-10).reverse().map(s => `<span${s.e === 'S' ? ' class="sieg"' : ''}>${s.e}</span>`).join('')}</div>`
+    + `<h3>Häufigste Gegner</h3>${meiste(gruppiere(l.filter(s => s.gegner), s => s.gegner)).slice(0, 5).map(([g, x]) =>
+      `<div class="reihe"><span>${esc(g)}</span><span class="klein">${x.length}× · ${z(x, 'S')} S, ${z(x, 'N')} N${z(x, 'D') ? `, ${z(x, 'D')} D` : ''}</span></div>`).join('')}`;
+}
+
+function statGesamt({ Commander, Pauper }) {
+  const c = Commander.filter(s => s.deck), p = Pauper.filter(s => s.deck);
+  const cs = c.filter(s => +s.platz === 1).length, ps = p.filter(s => pauperErgebnis(s) === 'S').length;
+  const box = (zahl, text) => `<div><b>${zahl}</b><span class="klein">${text}</span></div>`;
+  const reihe = (f, n, s) => `<div class="reihe"><span>${f}</span><span class="klein">${n} Spiele · ${s} Siege · ${prozent(s, n)}</span></div>`;
+  return `<div class="zahlen">${box(c.length + p.length, 'Spiele')}${box(cs + ps, 'Siege')}${box(prozent(cs + ps, c.length + p.length), 'Quote')}</div>`
+    + reihe('Commander', c.length, cs) + reihe('Pauper', p.length, ps)
+    + '<p class="klein">Commander zählt als Sieg, wenn du 1. geworden bist.</p>';
+}
+
+function statistikHtml(art) {
+  const s = daten.spiele;
+  if (!s) return '<p>Die Spiele sind noch nicht geladen. Mit Internet in den Einstellungen auf „Decks &amp; Commander neu laden“ tippen.</p>';
+  return art === 'Commander' ? statCommander(s.Commander) : art === 'Pauper' ? statPauper(s.Pauper) : statGesamt(s);
+}
+let statArt = '';
+
 // ---------- Anzeige ----------
 function merken() {
   merke('entwurf', spiel);
@@ -242,6 +301,15 @@ function render() {
   if (spiel) merken();
   const main = $('#inhalt'), knoepfe = $('#knoepfe');
   $('#meldung').textContent = meldung;
+  // Oben rechts: in der Statistik nur „Zurück“, sonst „Neu“ und Einstellungen.
+  document.querySelectorAll('header button').forEach(b => { b.hidden = (b.dataset.aktion === 'zum-spiel') !== (ansicht === 'statistik'); });
+
+  if (ansicht === 'statistik') {
+    $('#titel').textContent = 'Statistik · ' + statArt;
+    main.innerHTML = statistikHtml(statArt);
+    knoepfe.innerHTML = '';
+    return;
+  }
 
   if (ansicht === 'setup') {
     $('#titel').textContent = 'Einrichten';
@@ -275,8 +343,9 @@ function render() {
   $('#titel').textContent = `${schritt + 1}/${SCHRITTE.length} · ${S.titel}`;
   main.innerHTML = S.html(); // Titel steht schon oben in der Kopfzeile
   const letzter = schritt === SCHRITTE.length - 1;
-  knoepfe.innerHTML = (schritt ? '<button data-aktion="zurueck">Zurück</button>' : '')
-    + `<button class="haupt" data-aktion="weiter">${letzter ? 'Speichern' : 'Weiter'}</button>`;
+  // Startseite: ein Tipp auf eine Kachel führt schon weiter, deshalb dort keine Knöpfe unten.
+  knoepfe.innerHTML = schritt ? '<button data-aktion="zurueck">Zurück</button>'
+    + `<button class="haupt" data-aktion="weiter">${letzter ? 'Speichern' : 'Weiter'}</button>` : '';
 }
 
 function gehe(n) { schritt = n; meldung = ''; render(); scrollTo(0, 0); }
@@ -367,6 +436,7 @@ const AKTIONEN = {
     render();
   },
   einstellungen() { if (cfg && daten) { ansicht = 'einstellungen'; meldung = ''; render(); } },
+  statistik(b) { ansicht = 'statistik'; statArt = b.dataset.art; meldung = ''; render(); scrollTo(0, 0); },
   'zum-spiel'() { ansicht = 'spiel'; meldung = ''; render(); },
   async 'neu-laden'() {
     meldung = 'Lade …'; render();

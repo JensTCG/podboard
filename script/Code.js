@@ -157,8 +157,14 @@ function doGet(e) {
   if (/\/exec$/.test(eigeneUrl || '')) eigenschaften_().setProperty('URL', eigeneUrl);
   const einzig = a => [...new Set(a.map(String).map(s => s.trim()).filter(Boolean))];
   // shortcut: "zuletzt genutzt" = Zeilenreihenfolge rückwärts, nicht nach Datum sortiert; reicht, solange Spiele chronologisch angehängt werden.
-  const spiele = Object.values(FORMATE).flatMap(objekte_).reverse();
+  const cmd = objekte_(FORMATE.Commander), pau = objekte_(FORMATE.Pauper);
+  const spiele = [...cmd, ...pau].reverse();
   return json_({
+    // Für die Statistik in der App: nur die nötigen Felder, in Tabellen-Reihenfolge (älteste zuerst).
+    spiele: {
+      Commander: cmd.map(s => ({ deck: s['Mein Deck'], platz: s.Platzierung })),
+      Pauper: pau.map(s => ({ deck: s['Mein Deck'], gegner: s.Gegner, ergebnis: s.Ergebnis, gewinner: s.Gewinner })),
+    },
     ok: true,
     decks: objekte_('Meine Decks').filter(d => d['Deck-ID']),
     commander: objekte_('CommanderDB').filter(c => c.Name).map(c => [c.Name, c['Color Identity']]),
