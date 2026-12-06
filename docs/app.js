@@ -116,7 +116,7 @@ function datumAktualisieren() {
 function neuesSpiel() {
   spiel = {
     format: '', deck: '', datum: heute(), ort: '', art: 'Casual', runde: '',
-    anzahl: '4', gegner: [], start: '', gewinner: '', platz: '', dauer: '', mull: '0', notizen: '',
+    anzahl: '4', gegner: [], start: '', gewinner: '', platz: '', mull: '0', notizen: '',
     spiele: [{ start: '', sieg: '' }, { start: '', sieg: '' }, { start: '', sieg: '' }],
     syncId: crypto.randomUUID(), erfasst: new Date().toISOString(),
   };
@@ -151,7 +151,7 @@ function pauperSpiele() {
 function zeile(s = spiel) {
   const num = v => v === '' ? '' : Number(v);
   const gemeinsam = {
-    Datum: s.datum, Ort: s.ort.trim(), 'Mein Deck': s.deck, Dauer: num(s.dauer), Mulligans: num(s.mull),
+    Datum: s.datum, Ort: s.ort.trim(), 'Mein Deck': s.deck, Mulligans: num(s.mull),
     Notizen: s.notizen.trim(),
     'Turnier/Casual': s.art, Runde: s.art === 'Turnier' ? num(s.runde) : '',
     'Erfasst am': s.erfasst, 'Sync-ID': s.syncId,
@@ -197,8 +197,7 @@ function commanderHtml() {
   return `<h3>Wer hat angefangen?</h3><div class="liste">${tisch.map(t => wahl('start', t)).join('')}</div>
     <h3>Gewinner</h3><div class="liste">${tisch.map(t => wahl('gewinner', t)).join('')}</div>
     <h3>Meine Platzierung</h3><div class="raster">${Array.from({ length: +spiel.anzahl }, (_, i) => wahl('platz', String(i + 1))).join('')}</div>
-    <h3>Meine Mulligans</h3><div class="raster">${['0', '1', '2', '3', '4'].map(m => wahl('mull', m)).join('')}</div>
-    ${feld('dauer', 'Dauer (Minuten)', zahl)}`;
+    <h3>Meine Mulligans</h3><div class="raster">${['0', '1', '2', '3', '4'].map(m => wahl('mull', m)).join('')}</div>`;
 }
 
 function pauperHtml() {
@@ -208,8 +207,7 @@ function pauperHtml() {
       <p class="klein">Gewonnen</p><div class="raster">${wahl(`spiele.${i}.sieg`, 'Ich')}${wahl(`spiele.${i}.sieg`, 'Gegner')}</div>
     </fieldset>`).join('')
     + `<p class="ergebnis">Ergebnis ${ich}:${geg}</p>
-    <h3>Meine Mulligans (gesamt)</h3><div class="raster">${['0', '1', '2', '3', '4'].map(m => wahl('mull', m)).join('')}</div>
-    ${feld('dauer', 'Dauer (Minuten)', zahl)}`;
+    <h3>Meine Mulligans (gesamt)</h3><div class="raster">${['0', '1', '2', '3', '4'].map(m => wahl('mull', m)).join('')}</div>`;
 }
 
 const SCHRITTE = [
