@@ -214,9 +214,9 @@ const SCHRITTE = [
   { titel: 'Startseite', html: () => '<h2>Spiel eintragen</h2>' + kacheln('format', ['Commander', 'Pauper'])
       + `<h2>Statistiken</h2><div class="kacheln gross">${['Commander', 'Pauper'].map(a =>
         `<button class="wahl" data-aktion="statistik" data-art="${a}"><span>${a}</span></button>`).join('')}</div>
-      <button class="breit" data-aktion="statistik" data-art="Gesamt">Gesamt</button>`,
+      <button class="breit" data-aktion="statistik" data-art="Gesamt">Gesamt</button>`, tippen: true,
     fehlt: () => !spiel.format && 'Bitte Format wählen.' },
-  { titel: 'Mit welchem Deck?', html: () => {
+  { titel: 'Mit welchem Deck?', tippen: true, html: () => {
       const d = daten.decks.filter(x => x.Format === spiel.format).sort((a, b) => a.Deckname.localeCompare(b.Deckname, 'de'));
       return d.length ? kacheln('deck', d.map(x => x.Deckname))
         : `<p>Keine ${esc(spiel.format)}-Decks in „Meine Decks“. Trag sie dort ein und lade die Daten in den Einstellungen neu.</p>`;
@@ -237,6 +237,7 @@ const SCHRITTE = [
 
 // ---------- Statistik ----------
 const prozent = (a, b) => b ? Math.round(a / b * 100) + ' %' : '–';
+const nSpiele = n => n + (n === 1 ? ' Spiel' : ' Spiele');
 const komma = x => x.toLocaleString('de', { maximumFractionDigits: 1 });
 const gruppiere = (liste, f) => liste.reduce((m, x) => m.set(f(x), [...(m.get(f(x)) || []), x]), new Map());
 const meiste = m => [...m].sort((a, b) => b[1].length - a[1].length);
@@ -259,7 +260,7 @@ function statCommander(spiele) {
         const n = l.filter(s => +s.platz === i + 1).length;
         return `<div${i === 0 && n ? ' class="sieg"' : ''}><small>${i + 1}.</small>${n}</div>`;
       }).join('')}</div>
-      <p class="klein">${l.length} Spiele · Ø = Durchschnittsplatz</p></div>`).join('');
+      <p class="klein">${nSpiele(l.length)} · Ø = Durchschnittsplatz</p></div>`).join('');
 }
 
 function statPauper(spiele) {
@@ -267,7 +268,7 @@ function statPauper(spiele) {
   if (!l.length) return '<p>Noch keine Pauper-Spiele.</p>';
   const z = (x, e) => x.filter(s => s.e === e).length;
   return meiste(gruppiere(l, s => s.deck)).map(([deck, x]) => `<div class="karte"><h3><span>${esc(deck)}</span><span>${prozent(z(x, 'S'), x.length)}</span></h3>
-      <p class="klein">${x.length} Spiele, davon ${z(x, 'S')} gewonnen, ${z(x, 'N')} verloren${z(x, 'D') ? `, ${z(x, 'D')} Draw` : ''}</p></div>`).join('')
+      <p class="klein">${nSpiele(x.length)}, davon ${z(x, 'S')} gewonnen, ${z(x, 'N')} verloren${z(x, 'D') ? `, ${z(x, 'D')} Draw` : ''}</p></div>`).join('')
     + `<h3>Letzte 10 Spiele</h3><p class="klein">Neuestes links · S = Sieg, N = Niederlage, D = Draw</p>
       <div class="form">${l.slice(-10).reverse().map(s => `<span${s.e === 'S' ? ' class="sieg"' : ''}>${s.e}</span>`).join('')}</div>`
     + `<h3>Häufigste Gegner</h3>${meiste(gruppiere(l.filter(s => s.gegner), s => s.gegner)).slice(0, 5).map(([g, x]) =>
@@ -278,7 +279,7 @@ function statGesamt({ Commander, Pauper }) {
   const c = Commander.filter(s => s.deck), p = Pauper.filter(s => s.deck);
   const cs = c.filter(s => +s.platz === 1).length, ps = p.filter(s => pauperErgebnis(s) === 'S').length;
   const box = (zahl, text) => `<div><b>${zahl}</b><span class="klein">${text}</span></div>`;
-  const reihe = (f, n, s) => `<div class="reihe"><span>${f}</span><span class="klein">${n} Spiele · ${s} Siege · ${prozent(s, n)}</span></div>`;
+  const reihe = (f, n, s) => `<div class="reihe"><span>${f}</span><span class="klein">${nSpiele(n)} · ${s} Siege · ${prozent(s, n)}</span></div>`;
   return `<div class="zahlen">${box(c.length + p.length, 'Spiele')}${box(cs + ps, 'Siege')}${box(prozent(cs + ps, c.length + p.length), 'Quote')}</div>`
     + reihe('Commander', c.length, cs) + reihe('Pauper', p.length, ps)
     + '<p class="klein">Commander zählt als Sieg, wenn du 1. geworden bist.</p>';
@@ -301,13 +302,12 @@ function render() {
   if (spiel) merken();
   const main = $('#inhalt'), knoepfe = $('#knoepfe');
   $('#meldung').textContent = meldung;
-  // Oben rechts: in der Statistik nur „Zurück“, sonst „Neu“ und Einstellungen.
-  document.querySelectorAll('header button').forEach(b => { b.hidden = (b.dataset.aktion === 'zum-spiel') !== (ansicht === 'statistik'); });
+  document.querySelectorAll('header button').forEach(b => { b.hidden = ansicht === 'statistik'; });
 
   if (ansicht === 'statistik') {
     $('#titel').textContent = 'Statistik · ' + statArt;
     main.innerHTML = statistikHtml(statArt);
-    knoepfe.innerHTML = '';
+    knoepfe.innerHTML = '<button data-aktion="zum-spiel">Zurück</button>';
     return;
   }
 
@@ -343,9 +343,9 @@ function render() {
   $('#titel').textContent = `${schritt + 1}/${SCHRITTE.length} · ${S.titel}`;
   main.innerHTML = S.html(); // Titel steht schon oben in der Kopfzeile
   const letzter = schritt === SCHRITTE.length - 1;
-  // Startseite: ein Tipp auf eine Kachel führt schon weiter, deshalb dort keine Knöpfe unten.
-  knoepfe.innerHTML = schritt ? '<button data-aktion="zurueck">Zurück</button>'
-    + `<button class="haupt" data-aktion="weiter">${letzter ? 'Speichern' : 'Weiter'}</button>` : '';
+  // Bei Kachel-Schritten führt der Tipp auf eine Kachel weiter: dort nur „Zurück“ (Startseite gar nichts).
+  knoepfe.innerHTML = (schritt ? '<button data-aktion="zurueck">Zurück</button>' : '')
+    + (S.tippen ? '' : `<button class="haupt" data-aktion="weiter">${letzter ? 'Speichern' : 'Weiter'}</button>`);
 }
 
 function gehe(n) { schritt = n; meldung = ''; render(); scrollTo(0, 0); }
