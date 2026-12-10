@@ -169,7 +169,7 @@ function doGet(e) {
     decks: objekte_('Meine Decks').filter(d => d['Deck-ID']),
     commander: objekte_('CommanderDB').filter(c => c.Name).map(c => [c.Name, c['Color Identity']]),
     orte: einzig(spiele.map(s => s.Ort)),
-    pauperGegner: einzig(objekte_(FORMATE.Pauper).reverse().map(s => s.Gegner)),
+    pauperGegner: einzig([...pau].reverse().map(s => s.Gegner)),
   });
 }
 

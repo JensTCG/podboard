@@ -18,11 +18,6 @@ const lese = k => { try { return JSON.parse(localStorage.getItem('podboard.' + k
 const merke = (k, v) => localStorage.setItem('podboard.' + k, JSON.stringify(v));
 // Antwort von doGet. Fehlt eine Liste, stürzt die App beim Start ab (leere Seite) – dann lieber neu laden lassen.
 const fehlt = d => ['decks', 'commander', 'orte', 'pauperGegner'].filter(k => !Array.isArray(d?.[k]));
-// Einmalig alte Werte ohne „podboard.“ übernehmen – aber nur, wenn es echte Podboard-Daten sind (sonst gehört „cfg“ der Sammlung).
-if (localStorage.getItem('podboard.version') === null) {
-  let alt = null; try { alt = JSON.parse(localStorage.getItem('daten')); } catch { /* kaputt: nicht übernehmen */ }
-  if (alt && !fehlt(alt).length) ['cfg', 'daten', 'entwurf', 'schritt', 'thema'].forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem('podboard.' + k, v); });
-}
 // Hell / Dunkel / System: leer = wie das Handy eingestellt ist.
 const thema = t => { document.documentElement.dataset.thema = t || ''; $('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor; };
 thema(lese('thema'));
@@ -468,10 +463,9 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.vorschlagWert !== undefined) {
-    const input = b.parentElement.previousElementSibling, p = input.dataset.pfad, wert = b.dataset.vorschlagWert;
+    const p = b.parentElement.previousElementSibling.dataset.pfad, wert = b.dataset.vorschlagWert;
     setze(p, wert);
-    const m = /^gegner\.(\d+)\.deck$/.exec(p);
-    if (m && spiel.format === 'Commander' && farbe.has(wert)) spiel.gegner[m[1]].farben = farbe.get(wert);
+    farbenAusDb(p, wert);
     return render();
   }
   if (b.dataset.pfad) {
@@ -504,14 +498,14 @@ document.addEventListener('input', e => {
   }
 });
 
-// Commander gewählt → Farben aus der CommanderDB übernehmen.
-document.addEventListener('change', e => {
-  const m = /^gegner\.(\d+)\.deck$/.exec(e.target.dataset.pfad || '');
-  if (m && spiel.format === 'Commander' && farbe.has(e.target.value.trim())) {
-    spiel.gegner[m[1]].farben = farbe.get(e.target.value.trim());
-    render();
-  }
-});
+// Commander gewählt (Vorschlag angetippt oder fertig getippt) → Farben aus der CommanderDB übernehmen.
+function farbenAusDb(pfad, wert) {
+  const m = /^gegner\.(\d+)\.deck$/.exec(pfad || '');
+  if (!m || spiel.format !== 'Commander' || !farbe.has(wert)) return false;
+  spiel.gegner[m[1]].farben = farbe.get(wert);
+  return true;
+}
+document.addEventListener('change', e => { if (farbenAusDb(e.target.dataset.pfad, e.target.value.trim())) render(); });
 
 // ---------- Vorschläge beim Tippen ----------
 // Eigene Liste statt <datalist>: große Tipp-Flächen, die sich beim Tippen aktualisieren.
