@@ -25,12 +25,17 @@ nav:has(#knoepfe:empty):has(#meldung:empty) { display: none; }
 .breit { width: 100%; margin-top: 8px; min-height: 80px; font-size: 24px; }
 h3 { margin: 22px 0 8px; font-size: 21px; font-weight: 700; }
 .klein { color: var(--leise); font-size: 15px; margin: 12px 0 6px; }
-button { font: inherit; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: 0; min-height: 56px; padding: 8px 14px; cursor: pointer; }
+button { font: inherit; color: var(--txt); background: var(--fl); border: 2px solid var(--rand); border-radius: 0; min-height: 56px; padding: 8px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .16s cubic-bezier(.22, 1, .36, 1), background-color .18s, color .18s, border-color .18s; }
+button:not(:disabled):active { transform: scale(.96); }
+.kacheln .wahl:not(:disabled):active, .breit:not(:disabled):active { transform: scale(.975); }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
 .haupt { background: var(--txt); border-color: var(--txt); color: var(--bg); font-weight: 700; }
 .gefahr { border-color: var(--gefahr); color: var(--gefahr); border-style: dashed; }
 .klein-btn { min-height: 44px; padding: 4px 12px; }
-.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
+.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; position: relative; }
+.raster .wahl { position: relative; z-index: 1; }
+.raster.gleitet .wahl.an { background: transparent; border-color: transparent; }
+.tab-gleiter { position: absolute; top: 0; left: 0; background: var(--akzent); pointer-events: none; z-index: 0; transition: transform .24s cubic-bezier(.22, 1, .36, 1), width .24s cubic-bezier(.22, 1, .36, 1), height .24s cubic-bezier(.22, 1, .36, 1); will-change: transform, width, height; }
 .liste { display: grid; gap: 8px; }
 .liste .wahl { text-align: left; }
 .kacheln { display: grid; gap: 8px; margin-top: 8px; }
@@ -87,3 +92,32 @@ dialog button { width: 100%; margin-top: 12px; }
 .zahlen div { border: 2px solid var(--rand); text-align: center; padding: 8px 4px; }
 .zahlen b { display: block; font-size: 28px; }
 .zahlen .klein { display: block; margin: 0; }
+.zahlen b, .plaetze, .ergebnis, .karte h3 span:last-child, .reihe .klein, .form span { font-variant-numeric: tabular-nums; }
+/* Fortschrittsbalken an der Unterkante der Kopfzeile */
+#fortschritt { position: absolute; left: 0; bottom: -2px; height: 3px; width: 0; background: var(--akzent); opacity: 0; pointer-events: none; transition: width .28s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
+/* Dezente Mikro-Animationen: Schritt-Richtung, Einblenden, Halten, Funken, kreisförmiger Theme-Wechsel */
+main.von-rechts { animation: rein-rechts .22s cubic-bezier(.22, 1, .36, 1); }
+main.von-links { animation: rein-links .22s cubic-bezier(.22, 1, .36, 1); }
+main.sanft-rein { animation: sanft-rein .22s ease-out; }
+#sync:not([hidden]) { animation: sanft-rein .2s ease-out; }
+@keyframes rein-rechts { from { transform: translateX(28px); opacity: .3; } }
+@keyframes rein-links { from { transform: translateX(-28px); opacity: .3; } }
+@keyframes sanft-rein { from { opacity: 0; transform: translateY(6px); } }
+/* Gedrückt halten zum Bestätigen (Verbindung zurücksetzen) */
+.halten { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.halten::before { content: ''; position: absolute; inset: 0; background: var(--gefahr); transform: scaleX(0); transform-origin: left center; transition: transform .18s ease-out; z-index: 0; }
+.halten.aktiv::before { transform: scaleX(1); transition: transform 1s linear; }
+.halten.aktiv { color: var(--auf-akzent); border-style: solid; }
+.halten span { position: relative; z-index: 1; }
+/* Live-Prüfung beim Einrichten */
+.pruef { font: 14px var(--mono); color: var(--leise); margin: 4px 0 0; min-height: 1.3em; }
+.pruef.ok { color: var(--txt); }
+.pruef.fehler { color: var(--gefahr); }
+/* Funken beim Speichern */
+.funke { position: fixed; width: 7px; height: 7px; pointer-events: none; z-index: 99; will-change: transform, opacity; animation: funke .48s cubic-bezier(.16, 1, .3, 1) forwards; }
+@keyframes funke { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(.2); opacity: 0; } }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) {
+  button, .tab-gleiter, #fortschritt, .halten::before { transition: none !important; }
+  main.von-rechts, main.von-links, main.sanft-rein, #sync:not([hidden]), .funke { animation: none !important; }
+}
