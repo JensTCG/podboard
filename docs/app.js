@@ -524,7 +524,7 @@ function render() {
   fertig();
 }
 
-function gehe(n) { gleitRichtung = n > schritt ? 'rechts' : n < schritt ? 'links' : ''; schritt = n; meldung = ''; render(); scrollTo(0, 0); }
+function gehe(n) { gleitRichtung = n > schritt ? 'rechts' : n < schritt ? 'links' : ''; schritt = n; meldung = ''; render(); $('#inhalt').scrollTop = 0; }
 
 // ---------- Offline-Warteschlange (IndexedDB) ----------
 // Jedes Spiel landet zuerst hier und wird erst gelöscht, wenn die Tabelle es bestätigt hat.
@@ -593,7 +593,7 @@ async function speichern(knopf) {
   entwurfLoeschen();
   neuesSpiel(); gleitRichtung = 'sanft'; schritt = 0;
   meldung = 'Gespeichert ✓';
-  render(); scrollTo(0, 0);
+  render(); $('#inhalt').scrollTop = 0;
   sync();
 }
 
@@ -614,7 +614,7 @@ const AKTIONEN = {
     render();
   },
   einstellungen() { if (cfg && daten) { ansicht = 'einstellungen'; gleitRichtung = 'sanft'; meldung = ''; render(); } },
-  statistik(b) { ansicht = 'statistik'; statArt = b.dataset.art; gleitRichtung = 'sanft'; statZaehlen = true; meldung = ''; render(); scrollTo(0, 0); },
+  statistik(b) { ansicht = 'statistik'; statArt = b.dataset.art; gleitRichtung = 'sanft'; statZaehlen = true; meldung = ''; render(); $('#inhalt').scrollTop = 0; },
   'zum-spiel'() { ansicht = 'spiel'; gleitRichtung = 'sanft'; meldung = ''; render(); },
   async 'neu-laden'() {
     meldung = 'Lade …'; render();
