@@ -1,7 +1,8 @@
 // Service Worker: App-Dateien offline verfügbar machen.
-// Erst Netz (damit Updates sofort ankommen), nach 4 s oder offline aus dem Cache.
-const CACHE = 'podboard-v31';
+// Schriften & Icons kommen sofort aus dem Cache; App-Dateien erst vom Netz (Updates sofort), nach 1,8 s oder offline aus dem Cache.
+const CACHE = 'podboard-v32';
 const DATEIEN = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'schrift/SpaceGrotesk.ttf', 'schrift/SpaceMono-Regular.ttf', 'schrift/SpaceMono-Bold.ttf'];
+const STATISCH = /\.(?:ttf|png)$/i;
 
 self.addEventListener('install', e => {
   // reload: frisch vom Server holen, nicht eine ältere Kopie aus dem Browser-Speicher.
@@ -15,13 +16,22 @@ self.addEventListener('activate', e => e.waitUntil(
 
 self.addEventListener('fetch', e => {
   // Nur eigene Dateien; Anfragen an Google laufen normal.
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  const ausCache = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
+  // Schriften und Icons ändern sich nicht: sofort aus dem Cache liefern.
+  if (STATISCH.test(url.pathname)) {
+    e.respondWith(ausCache().then(r => r || fetch(e.request).then(res => {
+      if (res.ok) { const kopie = res.clone(); caches.open(CACHE).then(c => c.put(e.request, kopie)); }
+      return res;
+    })));
+    return;
+  }
   // no-cache: beim Server nachfragen statt bis zu 10 Min. alte Browser-Kopie zu nehmen, damit Updates sofort ankommen.
   const netz = fetch(e.request.url, { cache: 'no-cache' }).then(r => {
     if (r.ok) { const kopie = r.clone(); caches.open(CACHE).then(c => c.put(e.request, kopie)); }
     return r;
   });
-  const ausCache = () => caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }));
-  const zuLangsam = new Promise(ok => setTimeout(ok, 4000)).then(ausCache);
+  const zuLangsam = new Promise(ok => setTimeout(ok, 1800)).then(ausCache);
   e.respondWith(Promise.race([netz, zuLangsam]).then(r => r || netz).catch(() => ausCache()));
 });

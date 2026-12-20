@@ -135,9 +135,11 @@ const datenKaputt = daten && fehlt(daten).length > 0;
 if (datenKaputt) daten = null;
 let spiel = lese('entwurf');    // aktuelles, noch nicht gespeichertes Spiel
 let schritt = lese('schritt') || 0;
+let entwurf = spiel?.format && schritt > 0 ? { spiel, schritt } : null;
 let ansicht = cfg && daten ? 'spiel' : 'setup';
 let meldung = '';
 let farbe = new Map();
+let commanderIndex = [];
 
 // Link aus dem QR-Code: …/#url=…&key=… füllt die Einrichtung vor.
 const vorschlag = { url: cfg?.url || '', key: datenKaputt ? cfg?.key || '' : '' };
@@ -183,13 +185,15 @@ async function holeJson(url, opt = {}) {
   try { return await r.json(); } catch { throw new Error('Diese Script-Adresse liefert keine Daten – bitte Adresse prüfen'); }
 }
 
-async function laden(c = cfg) {
-  const d = await holeJson(c.url + '?key=' + encodeURIComponent(c.key));
+async function laden(c = cfg, nurSpiele = false) {
+  const leicht = nurSpiele && daten && Array.isArray(daten.decks) && Array.isArray(daten.commander);
+  const d = await holeJson(c.url + '?key=' + encodeURIComponent(c.key) + (leicht ? '&nur=spiele' : ''));
   if (!d.ok) throw new Error(d.error);
-  if (fehlt(d).length) throw new Error('Das Script liefert unvollständige Daten (fehlt: ' + fehlt(d).join(', ') + ')');
-  daten = d;
-  merke('daten', d);
-  listen();
+  const voll = leicht ? { ...daten, spiele: d.spiele, orte: d.orte, pauperGegner: d.pauperGegner } : d;
+  if (fehlt(voll).length) throw new Error('Das Script liefert unvollständige Daten (fehlt: ' + fehlt(voll).join(', ') + ')');
+  daten = voll;
+  merke('daten', voll);
+  if (!leicht) listen();
 }
 
 async function senden(format, zeile) {
@@ -203,6 +207,7 @@ async function senden(format, zeile) {
 function listen() {
   // CommanderDB schreibt alphabetisch ("GW") und farblos leer; Blatt „Color Identity“ nutzt WUBRG-Reihenfolge und "C".
   farbe = new Map(daten.commander.map(([name, ci]) => [name, ordne(ci) || 'C']));
+  commanderIndex = daten.commander.map(([name]) => [name, norm(name)]);
 }
 const ordne = s => [...'WUBRGC'].filter(x => s.includes(x)).join('');
 
@@ -218,7 +223,7 @@ function datumAktualisieren() {
 function neuesSpiel() {
   spiel = {
     format: '', deck: '', datum: heute(), ort: '', art: 'Casual', runde: '',
-    anzahl: '4', gegner: [], start: '', gewinner: '', platz: '', mull: '0', notizen: '',
+    anzahl: '4', gegner: [], start: '', gewinner: '', platz: '', mull: '0', notizen: '', draw: false,
     spiele: [{ start: '', sieg: '' }, { start: '', sieg: '' }, { start: '', sieg: '' }],
     syncId: crypto.randomUUID(), erfasst: new Date().toISOString(),
   };
@@ -263,6 +268,9 @@ function zeile(s = spiel) {
     return { ...gemeinsam, Spieleranzahl: num(s.anzahl), ...gegner, 'Gegner-Farben': s.gegner.map(g => g.farben).join(', '), Startspieler: s.start, Platzierung: num(s.platz), Gewinner: s.gewinner };
   }
   const { r, ich, geg } = pauperSpiele(), gesp = r.filter(x => x.sieg), gd = s.gegner[0].deck.trim();
+  if (s.draw) {
+    return { ...gemeinsam, Gegner: gd, Startspieler: '', 'Anzahl Spiele': 0, Gewinner: 'Draw', Ergebnis: '0:0', 'Startspieler je Spiel': '' };
+  }
   const deckVon = wer => wer === 'Ich' ? s.deck : wer === 'Gegner' ? gd : '';
   return {
     ...gemeinsam, Gegner: gd, Startspieler: deckVon(gesp[0]?.start), 'Anzahl Spiele': gesp.length,
@@ -290,6 +298,7 @@ function gegnerHtml() {
   return (cmd ? `<p class="klein">Spieler am Tisch (mit dir)</p><div class="raster" data-tabs="anzahl">${['2', '3', '4', '5', '6'].map(n => wahl('anzahl', n)).join('')}</div>` : '')
     + spiel.gegner.map((g, i) => `<fieldset><legend>Gegner${cmd ? ' ' + (i + 1) : ''}</legend>
       ${feld(`gegner.${i}.deck`, cmd ? 'Commander' : 'Deck / Archetyp', `data-vorschlag="${cmd ? 'commander' : 'pauper'}" autocomplete="off" autocapitalize="words"`)}
+      ${cmd && g.deck.trim() && !g.deck.includes(' + ') ? `<button class="klein-btn partner-btn" data-aktion="partner" data-gegner="${i}">+ Partner / Hintergrund</button>` : ''}
       ${cmd ? `<div class="farben">${[...'WUBRGC'].map(f => `<button class="farbe f${f}${g.farben.includes(f) ? ' an' : ''}" data-farbe="${i}${f}" aria-label="Farbe ${f}" aria-pressed="${g.farben.includes(f)}">${f}</button>`).join('')}</div>` : ''}
     </fieldset>`).join('');
 }
@@ -303,17 +312,35 @@ function commanderHtml() {
 }
 
 function pauperHtml() {
+  if (spiel.draw) {
+    return `<button class="wahl an breit-klein" data-aktion="toggle-draw">Intentional Draw (0:0)</button>
+      <p class="ergebnis">Ergebnis 0:0 (Draw)</p>`;
+  }
   const { r, ich, geg } = pauperSpiele();
   return r.map((_, i) => `<fieldset><legend>Spiel ${i + 1}</legend>
       <p class="klein">Angefangen</p><div class="raster" data-tabs="start-${i}">${wahl(`spiele.${i}.start`, 'Ich')}${wahl(`spiele.${i}.start`, 'Gegner')}</div>
       <p class="klein">Gewonnen</p><div class="raster" data-tabs="sieg-${i}">${wahl(`spiele.${i}.sieg`, 'Ich')}${wahl(`spiele.${i}.sieg`, 'Gegner')}</div>
     </fieldset>`).join('')
     + `<p class="ergebnis">Ergebnis ${ich}:${geg}</p>
+    ${!ich && !geg ? '<button class="wahl breit-klein" data-aktion="toggle-draw">Intentional Draw (0:0)</button>' : ''}
     <h3>Meine Mulligans (gesamt)</h3><div class="raster" data-tabs="mull">${['0', '1', '2', '3', '4'].map(m => wahl('mull', m)).join('')}</div>`;
 }
 
+function entwurfHtml() {
+  if (!entwurf) return '';
+  const e = entwurf.spiel, s = SCHRITTE[entwurf.schritt];
+  const info = [e.format, e.deck].filter(Boolean).join(' · ');
+  return `<div class="entwurf">
+    <div><p class="klein">Angefangenes Spiel (${entwurf.schritt + 1}/${SCHRITTE.length} · ${esc(s.titel)})</p><b>${esc(info)}</b></div>
+    <div class="entwurf-aktionen">
+      <button class="haupt" data-aktion="fortsetzen">Fortsetzen</button>
+      <button class="klein-btn" data-aktion="verwerfen" aria-label="Entwurf verwerfen">✕</button>
+    </div>
+  </div>`;
+}
+
 const SCHRITTE = [
-  { titel: 'Startseite', html: () => '<h2>Spiel eintragen</h2>' + kacheln('format', ['Commander', 'Pauper'])
+  { titel: 'Startseite', html: () => entwurfHtml() + '<h2>Spiel eintragen</h2>' + kacheln('format', ['Commander', 'Pauper'])
       + `<h2>Statistiken</h2><div class="kacheln gross">${['Commander', 'Pauper'].map(a =>
         `<button class="wahl" data-aktion="statistik" data-art="${a}"><span>${a}</span></button>`).join('')}</div>
       <button class="breit" data-aktion="statistik" data-art="Gesamt">Gesamt</button>`, tippen: true,
@@ -331,7 +358,7 @@ const SCHRITTE = [
     fehlt: () => spiel.gegner.some(g => !g.deck.trim()) && 'Bitte bei jedem Gegner das Deck eintragen.' },
   { titel: 'Ergebnis', html: () => spiel.format === 'Pauper' ? pauperHtml() : commanderHtml(),
     fehlt: () => spiel.format === 'Pauper'
-      ? (!pauperSpiele().r[0].sieg && 'Bitte mindestens Spiel 1 eintragen.')
+      ? (!spiel.draw && !pauperSpiele().r[0].sieg && 'Bitte mindestens Spiel 1 oder Intentional Draw wählen.')
       : (!spiel.gewinner && 'Bitte Gewinner wählen.') || (!spiel.platz && 'Bitte Platzierung wählen.') },
   { titel: 'Notizen', html: () => `<textarea data-pfad="notizen" aria-label="Notizen">${esc(spiel.notizen)}</textarea>`,
     fehlt: () => '' },
@@ -397,15 +424,42 @@ let statArt = '';
 
 // ---------- Anzeige ----------
 function merken() {
+  if (!spiel || schritt === 0) return;
   merke('entwurf', spiel);
   merke('schritt', schritt);
+  entwurf = { spiel, schritt };
+}
+
+function entwurfLoeschen() {
+  localStorage.removeItem('podboard.entwurf');
+  localStorage.removeItem('podboard.schritt');
+  entwurf = null;
+}
+
+function bestaetigen(titel, text, okText, okAktion) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<h2>${esc(titel)}</h2><p class="klein">${esc(text)}</p>
+    <div class="dialog-aktionen"><button value="abbrechen">Abbrechen</button><button class="haupt" value="ok">${esc(okText)}</button></div>`;
+  d.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) d.close(b.value);
+  });
+  d.addEventListener('close', () => {
+    const ok = d.returnValue === 'ok';
+    d.remove();
+    if (ok) okAktion();
+  });
+  document.body.append(d);
+  d.showModal();
 }
 
 function render() {
   if (spiel) merken();
   const main = $('#inhalt'), knoepfe = $('#knoepfe'), balken = $('#fortschritt');
   $('#meldung').textContent = meldung;
-  document.querySelectorAll('header button').forEach(b => { b.hidden = ansicht === 'statistik'; });
+  document.querySelectorAll('header button').forEach(b => {
+    b.hidden = ansicht === 'statistik' || (b.dataset.aktion === 'neu' && (ansicht !== 'spiel' || schritt === 0));
+  });
   if (balken) {
     const aktiv = ansicht === 'spiel' && schritt > 0;
     balken.style.width = aktiv ? (schritt / (SCHRITTE.length - 1) * 100) + '%' : '0';
@@ -518,7 +572,7 @@ async function sync() {
         wartend--;
         zeigeSync('Sende …');
       }
-      if (!wartend) { text = 'Alles synchronisiert ✓'; laden().catch(() => {}); }
+      if (!wartend) { text = 'Alles synchronisiert ✓'; laden(cfg, true).catch(() => {}); }
     }
   } finally {
     syncLaeuft = false;
@@ -536,6 +590,7 @@ async function speichern(knopf) {
   }
   funken(knopf);
   wartend++;
+  entwurfLoeschen();
   neuesSpiel(); gleitRichtung = 'sanft'; schritt = 0;
   meldung = 'Gespeichert ✓';
   render(); scrollTo(0, 0);
@@ -575,8 +630,36 @@ const AKTIONEN = {
     cfg = daten = null; vorschlag.url = vorschlag.key = ''; ansicht = 'setup'; gleitRichtung = 'sanft'; meldung = ''; render();
   },
   neu() {
-    if (ansicht !== 'spiel' || !confirm('Aktuelle Eingabe verwerfen und neues Spiel beginnen?')) return;
-    neuesSpiel(); gehe(0);
+    if (ansicht !== 'spiel' || schritt === 0) return;
+    bestaetigen('Neues Spiel?', 'Die aktuelle Eingabe wird verworfen.', 'Verwerfen', () => {
+      entwurfLoeschen(); neuesSpiel(); gehe(0);
+    });
+  },
+  fortsetzen() {
+    if (!entwurf) return;
+    spiel = entwurf.spiel;
+    datumAktualisieren();
+    gehe(entwurf.schritt);
+  },
+  verwerfen() {
+    if (!entwurf) return;
+    bestaetigen('Entwurf verwerfen?', 'Das angefangene Spiel wird gelöscht.', 'Verwerfen', () => {
+      entwurfLoeschen(); render();
+    });
+  },
+  'toggle-draw'() {
+    spiel.draw = !spiel.draw;
+    if (spiel.draw) { spiel.spiele = [{ start: '', sieg: '' }, { start: '', sieg: '' }, { start: '', sieg: '' }]; spiel.mull = '0'; }
+    meldung = '';
+    render();
+  },
+  partner(b) {
+    const i = +b.dataset.gegner, g = spiel.gegner[i];
+    if (!g) return;
+    if (!g.deck.includes(' + ')) g.deck = g.deck.trim() + ' + ';
+    render();
+    const inp = document.querySelector(`input[data-pfad="gegner.${i}.deck"]`);
+    if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   },
   zurueck() { gehe(schritt - 1); },
   weiter(b) {
@@ -622,7 +705,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.vorschlagWert !== undefined) {
-    const p = b.parentElement.previousElementSibling.dataset.pfad, wert = b.dataset.vorschlagWert;
+    const inp = b.parentElement.previousElementSibling, p = inp.dataset.pfad, wahlWert = b.dataset.vorschlagWert;
+    const aktuell = hol(p) || '';
+    const wert = inp.dataset.vorschlag === 'commander' && aktuell.includes(' + ')
+      ? aktuell.slice(0, aktuell.lastIndexOf(' + ') + 3) + wahlWert
+      : wahlWert;
     setze(p, wert);
     farbenAusDb(p, wert);
     return render();
@@ -630,9 +717,14 @@ document.addEventListener('click', e => {
   if (b.dataset.pfad) {
     const p = b.dataset.pfad;
     merkeTab(b);
+    if (p === 'format') {
+      neuesSpiel();
+      spiel.format = b.dataset.wert;
+      if (spiel.format === 'Commander') spiel.art = 'Casual'; // Commander ist immer Casual
+      gegnerAnpassen();
+      return gehe(1);
+    }
     setze(p, b.dataset.wert);
-    if (p === 'format') { if (spiel.format === 'Commander') spiel.art = 'Casual'; // Commander ist immer Casual
-      spiel.deck = ''; spiel.start = spiel.gewinner = spiel.platz = ''; gegnerAnpassen(); return gehe(1); }
     if (p === 'deck') return gehe(2);
     if (p === 'anzahl') gegnerAnpassen();
     meldung = '';
@@ -660,10 +752,23 @@ document.addEventListener('input', e => {
 });
 
 // Commander gewählt (Vorschlag angetippt oder fertig getippt) → Farben aus der CommanderDB übernehmen.
+// Unterstützt auch Partner / Hintergrund (getrennt mit " + ", Fallback " // ").
+function farbenFuerCommander(text) {
+  const t = String(text || '').trim();
+  if (!t) return '';
+  if (farbe.has(t)) return farbe.get(t);
+  const teile = (t.includes(' + ') ? t.split(/\s*\+\s*/) : t.split(/\s*\/\/\s*/)).map(s => s.trim()).filter(Boolean);
+  if (teile.length < 2) return '';
+  const gefunden = teile.map(x => farbe.get(x)).filter(Boolean);
+  if (!gefunden.length) return '';
+  const bunt = ordne(gefunden.join('').replace(/C/g, ''));
+  return bunt || 'C';
+}
 function farbenAusDb(pfad, wert) {
   const m = /^gegner\.(\d+)\.deck$/.exec(pfad || '');
-  if (!m || spiel.format !== 'Commander' || !farbe.has(wert)) return false;
-  spiel.gegner[m[1]].farben = farbe.get(wert);
+  const f = m && spiel.format === 'Commander' ? farbenFuerCommander(wert) : '';
+  if (!f) return false;
+  spiel.gegner[m[1]].farben = f;
   return true;
 }
 document.addEventListener('change', e => { if (farbenAusDb(e.target.dataset.pfad, e.target.value.trim())) render(); });
@@ -673,11 +778,21 @@ document.addEventListener('change', e => { if (farbenAusDb(e.target.dataset.pfad
 const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 function lokaleTreffer(quelle, q) {
-  const liste = quelle === 'commander' ? daten.commander.map(c => c[0]) : quelle === 'orte' ? daten.orte : daten.pauperGegner;
-  const n = norm(q.trim());
-  if (quelle === 'commander' && n.length < 2) return [];
+  const teil = quelle === 'commander' && q.includes(' + ') ? q.slice(q.lastIndexOf(' + ') + 3) : q;
+  const n = norm(teil.trim());
+  if (quelle === 'commander') {
+    if (n.length < 2) return [];
+    const vorne = [], mitte = [];
+    for (const [name, nn] of commanderIndex) {
+      if (nn === n) continue;
+      if (nn.startsWith(n)) { if (vorne.length < 8) vorne.push(name); }
+      else if (mitte.length < 8 && nn.includes(n)) mitte.push(name);
+    }
+    return [...vorne, ...mitte].slice(0, 8);
+  }
+  const liste = quelle === 'orte' ? daten.orte : daten.pauperGegner;
   // Orte und Pauper-Gegner: die zuletzt genutzten auswählen, dann alphabetisch anzeigen.
-  const abc = a => quelle === 'commander' ? a : [...a].sort((x, y) => x.localeCompare(y, 'de'));
+  const abc = a => [...a].sort((x, y) => x.localeCompare(y, 'de'));
   if (!n) return abc(liste.slice(0, 5));
   const vorne = liste.filter(x => norm(x).startsWith(n));
   const mitte = liste.filter(x => !norm(x).startsWith(n) && norm(x).includes(n));

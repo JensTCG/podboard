@@ -33,9 +33,12 @@ function onEdit(e) {
 // Holt alle Commander von Scryfall und hängt nur neue (unbekannte Oracle-ID) unten an; bestehende Zeilen bleiben unberührt.
 function commanderAktualisieren() {
   const blatt = SpreadsheetApp.getActive().getSheetByName('CommanderDB');
+  if (!blatt) throw new Error('Blatt „CommanderDB“ fehlt.');
   const kopf = blatt.getRange(1, 1, 1, blatt.getLastColumn()).getValues()[0].map(String);
+  const oracleSp = kopf.indexOf('Oracle-ID') + 1;
+  if (!oracleSp) throw new Error('Spalte „Oracle-ID“ fehlt in CommanderDB.');
   const n = blatt.getLastRow();
-  const bekannt = new Set(n > 1 ? blatt.getRange(2, kopf.indexOf('Oracle-ID') + 1, n - 1).getValues().flat() : []);
+  const bekannt = new Set(n > 1 ? blatt.getRange(2, oracleSp, n - 1).getValues().flat() : []);
   const jetzt = Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM.yyyy HH:mm');
   const neu = [];
   let url = 'https://api.scryfall.com/cards/search?q=' + encodeURIComponent('is:commander game:paper');
@@ -159,18 +162,22 @@ function doGet(e) {
   // shortcut: "zuletzt genutzt" = Zeilenreihenfolge rückwärts, nicht nach Datum sortiert; reicht, solange Spiele chronologisch angehängt werden.
   const cmd = objekte_(FORMATE.Commander), pau = objekte_(FORMATE.Pauper);
   const spiele = [...cmd, ...pau].reverse();
-  return json_({
+  const antwort = {
     // Für die Statistik in der App: nur die nötigen Felder, in Tabellen-Reihenfolge (älteste zuerst).
     spiele: {
       Commander: cmd.map(s => ({ deck: s['Mein Deck'], platz: s.Platzierung })),
       Pauper: pau.map(s => ({ deck: s['Mein Deck'], gegner: s.Gegner, ergebnis: s.Ergebnis, gewinner: s.Gewinner })),
     },
     ok: true,
-    decks: objekte_('Meine Decks').filter(d => d['Deck-ID']),
-    commander: objekte_('CommanderDB').filter(c => c.Name).map(c => [c.Name, c['Color Identity']]),
     orte: einzig(spiele.map(s => s.Ort)),
     pauperGegner: einzig([...pau].reverse().map(s => s.Gegner)),
-  });
+  };
+  // Nach dem Speichern eines Spiels reicht ?nur=spiele (spart das Laden der gesamten CommanderDB).
+  if (e.parameter.nur !== 'spiele') {
+    antwort.decks = objekte_('Meine Decks').filter(d => d['Deck-ID']);
+    antwort.commander = objekte_('CommanderDB').filter(c => c.Name).map(c => [c.Name, c['Color Identity']]);
+  }
+  return json_(antwort);
 }
 
 function doPost(e) {
