@@ -1,7 +1,7 @@
 // Service Worker: App-Dateien offline verfügbar machen.
 // Schriften & Icons kommen sofort aus dem Cache; App-Dateien erst vom Netz (Updates sofort), nach 1,8 s oder offline aus dem Cache.
-const CACHE = 'podboard-v34';
-const DATEIEN = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'schrift/SpaceGrotesk.ttf', 'schrift/SpaceMono-Regular.ttf', 'schrift/SpaceMono-Bold.ttf'];
+const CACHE = 'podboard-v35';
+const DATEIEN = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'schrift/SpaceGrotesk.ttf', 'schrift/SpaceMono-Regular.ttf', 'schrift/SpaceMono-Bold.ttf', 'schrift/ArchivoBlack-Regular.ttf'];
 const STATISCH = /\.(?:ttf|png)$/i;
 
 self.addEventListener('install', e => {

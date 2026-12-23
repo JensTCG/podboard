@@ -504,7 +504,7 @@ function render() {
       <p class="klein">${daten.decks.length} Decks, ${daten.commander.length} Commander geladen.</p>
       <p class="klein">Podboard Version ${VERSION}</p>
       <p class="klein">Darstellung</p>
-      <div class="raster" data-tabs="thema">${[['', 'System'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([w, n]) =>
+      <div class="raster" data-tabs="thema">${[['', 'System'], ['hell', 'Hell'], ['dunkel', 'Dunkel'], ['special', 'Special']].map(([w, n]) =>
         `<button class="wahl${(lese('thema') || '') === w ? ' an' : ''}" data-aktion="thema" data-thema="${w}">${n}</button>`).join('')}</div>
       <div class="weiter">
         <button data-aktion="neu-laden">Decks &amp; Commander neu laden</button>

@@ -2,10 +2,294 @@
 @font-face { font-family: 'Space Grotesk'; src: url('schrift/SpaceGrotesk.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: 'Space Mono'; src: url('schrift/SpaceMono-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Space Mono'; src: url('schrift/SpaceMono-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Archivo Black'; src: url('schrift/ArchivoBlack-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 :root { color-scheme: light; --bg: #FFFFFF; --fl: #FFFFFF; --rand: #111111; --txt: #111111; --leise: #444444; --akzent: #D7372B; --auf-akzent: #111111; --gefahr: #D7372B; --mono: 'Space Mono', ui-monospace, monospace; }
 /* Dunkel: gleicher Stil umgedreht, weiße Linien auf Schwarz, im Rot weiße Schrift. Gilt bei Wahl „Dunkel“ oder bei „System“ mit dunklem Handy. */
 @media (prefers-color-scheme: dark) { :root:not([data-thema="hell"]) { color-scheme: dark; --bg: #111111; --fl: #111111; --rand: #FFFFFF; --txt: #FFFFFF; --leise: #CCCCCC; --akzent: #D7372B; --auf-akzent: #FFFFFF; --gefahr: #E5483B; } }
 :root[data-thema="dunkel"] { color-scheme: dark; --bg: #111111; --fl: #111111; --rand: #FFFFFF; --txt: #FFFFFF; --leise: #CCCCCC; --akzent: #D7372B; --auf-akzent: #FFFFFF; --gefahr: #E5483B; }
+/* Special (Dungeon Crawler Carl – Band 5: Pechschwarz, Giftgrün, Hot Magenta, Spotlight-Gelb, Pixel-Skulls & Zacken-Explosionen) */
+:root[data-thema="special"] {
+  color-scheme: dark;
+  --bg: #050508;
+  --fl: #100F18;
+  --rand: #2BFF00;
+  --txt: #FAF6EC;
+  --leise: #B6C7BC;
+  --akzent: #2BFF00;
+  --neon2: #FF00A8;
+  --neon3: #FFF000;
+  --auf-akzent: #050508;
+  --gefahr: #FF00A8;
+  --display: 'Archivo Black', system-ui, sans-serif;
+  --skull-green: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%232BFF00' d='M2 0h7v1h1v1h1v5h-1v1H9v3H7V9H6v2H5V9H4v2H2V8H1V7H0V2h1V1h1V0zm1 3v2h2V3H3zm3 0v2h2V3H6zM5 6v1h1V6H5z'/%3E%3C/svg%3E");
+  --skull-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%23FF00A8' d='M2 0h7v1h1v1h1v5h-1v1H9v3H7V9H6v2H5V9H4v2H2V8H1V7H0V2h1V1h1V0zm1 3v2h2V3H3zm3 0v2h2V3H6zM5 6v1h1V6H5z'/%3E%3C/svg%3E");
+  --star-pink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23FF00A8' fill-opacity='.24' d='M12 1l3.1 6.9L22 9l-5.2 4.8L18.2 21 12 17.3 5.8 21l1.4-7.2L2 9l6.9-1.1z'/%3E%3C/svg%3E");
+  --ink-speckle:
+    radial-gradient(circle at 18% 28%, rgba(5, 5, 8, .55) 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 62%, rgba(5, 5, 8, .48) 1.2px, transparent 1.7px),
+    radial-gradient(circle at 44% 82%, rgba(5, 5, 8, .42) 0.9px, transparent 1.4px),
+    radial-gradient(circle at 86% 20%, rgba(5, 5, 8, .5) 1px, transparent 1.5px);
+}
+:root[data-thema="special"] body {
+  background-color: var(--bg);
+  background-image:
+    /* Gelber Scheinwerfer-Kegel wie auf Cover 5 (The Butcher's Masquerade) */
+    conic-gradient(from 108deg at 14% 26%, rgba(255, 240, 0, .13) 0deg 26deg, transparent 26deg 360deg),
+    linear-gradient(-34deg, transparent 0 64%, rgba(255, 0, 168, .09) 64% 65.5%, transparent 65.5% 100%),
+    var(--star-pink),
+    radial-gradient(circle at 14% 20%, rgba(43, 255, 0, .42) 1.2px, transparent 2px),
+    radial-gradient(circle at 78% 16%, rgba(255, 0, 168, .46) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 46% 68%, rgba(255, 240, 0, .36) 1.2px, transparent 2px),
+    radial-gradient(circle at 86% 74%, rgba(43, 255, 0, .3) 1.1px, transparent 1.8px),
+    radial-gradient(circle at 22% 86%, rgba(250, 246, 236, .24) 0.9px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 240px 240px, 140px 140px, 180px 180px, 210px 210px, 230px 230px, 110px 110px;
+}
+:root[data-thema="special"] header {
+  background: #050508;
+  border-bottom: 5px solid var(--akzent);
+  box-shadow: 0 5px 0 var(--neon2);
+}
+:root[data-thema="special"] #fortschritt {
+  bottom: -5px;
+  height: 5px;
+  background: repeating-linear-gradient(-55deg, var(--neon3) 0 10px, var(--neon2) 10px 20px);
+}
+:root[data-thema="special"] #titel {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--akzent);
+  text-shadow: 3px 3px 0 var(--neon2), 5px 5px 0 #000000;
+  transform: rotate(-2.4deg);
+  transform-origin: left center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 3 gestapelte 8-Bit-Totenköpfe wie auf Cover 5 */
+:root[data-thema="special"] #titel::after {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 36px;
+  background-image: var(--skull-green);
+  background-size: 11px 11px;
+  background-repeat: repeat-y;
+  transform: rotate(2.4deg);
+  filter: drop-shadow(1px 1px 0 var(--neon2));
+}
+/* „Neu“-Button als gezackte Hot-Magenta-Explosion, ⚙︎ als runder Augen-Kreis */
+:root[data-thema="special"] header .klein-btn[data-aktion="neu"] {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 13px;
+  text-transform: uppercase;
+  border: 0;
+  min-height: 42px;
+  padding: 8px 18px;
+  background-color: var(--neon2);
+  background-image: var(--ink-speckle);
+  background-size: 40px 40px;
+  color: #FFFFFF;
+  text-shadow: 2px 2px 0 #050508;
+  clip-path: polygon(
+    6% 18%, 22% 2%, 36% 16%, 54% 0%, 68% 15%, 86% 3%, 96% 24%,
+    100% 52%, 92% 76%, 98% 96%, 76% 88%, 60% 100%, 44% 86%,
+    24% 99%, 10% 82%, 0% 62%, 8% 40%
+  );
+  filter: drop-shadow(3px 3px 0 var(--neon3));
+  transform: rotate(-3deg);
+  box-shadow: none;
+}
+:root[data-thema="special"] header .klein-btn[data-aktion="einstellungen"] {
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid var(--neon3);
+  background: var(--neon2);
+  color: #050508;
+  box-shadow: inset 0 0 0 2px #050508, 3px 3px 0 var(--akzent);
+  transform: rotate(8deg);
+}
+/* Überschriften als schräge Dungeon-Achievement-Banderolen mit Pixel-Skull */
+:root[data-thema="special"] h2,
+:root[data-thema="special"] h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 48px 48px;
+  color: #050508;
+  padding: 6px 16px 6px 12px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 var(--neon2));
+  transform: rotate(-1.5deg);
+}
+:root[data-thema="special"] h2::before,
+:root[data-thema="special"] h3::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--skull-pink) center/contain no-repeat;
+  flex-shrink: 0;
+}
+:root[data-thema="special"] .karte h3 {
+  display: flex;
+  clip-path: none;
+  background: none;
+  filter: none;
+  transform: none;
+  padding: 0;
+  color: var(--akzent);
+  text-shadow: 2px 2px 0 var(--neon2);
+}
+:root[data-thema="special"] .karte h3::before { display: none; }
+
+/* Buttons & Kacheln: gemischte Formen & Kippwinkel */
+:root[data-thema="special"] button {
+  border-width: 2.5px;
+  box-shadow: 4px 4px 0 var(--neon2);
+}
+:root[data-thema="special"] button:not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--neon2);
+}
+:root[data-thema="special"] .kacheln { gap: 12px; }
+:root[data-thema="special"] .kacheln .wahl:nth-child(3n+1) {
+  border-color: var(--akzent);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 var(--neon2);
+  transform: rotate(-1.4deg);
+}
+:root[data-thema="special"] .kacheln .wahl:nth-child(3n+2) {
+  border-color: var(--neon2);
+  border-radius: 20px 0 20px 0;
+  box-shadow: -4px 5px 0 var(--neon3);
+  transform: rotate(1.4deg);
+}
+:root[data-thema="special"] .kacheln .wahl:nth-child(3n) {
+  border-color: var(--neon3);
+  border-radius: 0 22px 0 0;
+  box-shadow: 5px 5px 0 var(--akzent);
+  transform: rotate(-0.8deg);
+}
+:root[data-thema="special"] .kacheln .wahl:not(:disabled):active,
+:root[data-thema="special"] .breit:not(:disabled):active {
+  transform: rotate(0deg) translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--neon2);
+}
+:root[data-thema="special"] .wahl.an {
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 46px 46px;
+  border-color: #050508;
+  color: var(--auf-akzent);
+  box-shadow: 5px 5px 0 var(--neon2);
+}
+:root[data-thema="special"] .haupt {
+  font-family: var(--display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 48px 48px;
+  border: 3px solid #050508;
+  color: var(--auf-akzent);
+  box-shadow: 6px 6px 0 var(--neon2);
+  transform: skewX(-4deg) rotate(-0.8deg);
+}
+:root[data-thema="special"] .raster .wahl:nth-child(odd) { border-radius: 0; }
+:root[data-thema="special"] .raster .wahl:nth-child(even) { border-radius: 999px; border-color: var(--neon3); }
+:root[data-thema="special"] .tab-gleiter {
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 44px 44px;
+  box-shadow: 4px 4px 0 var(--neon2);
+}
+:root[data-thema="special"] .raster.gleitet .wahl { box-shadow: 3px 3px 0 var(--neon2); }
+:root[data-thema="special"] .raster.gleitet .wahl.an { box-shadow: none; }
+
+/* Statistik & Boxen: gemischte Formen & Tinten-Sprenkel */
+:root[data-thema="special"] .entwurf,
+:root[data-thema="special"] .karte,
+:root[data-thema="special"] .plaetze,
+:root[data-thema="special"] dialog {
+  background: var(--fl);
+  border-width: 3px;
+  box-shadow: 6px 6px 0 var(--neon2);
+}
+:root[data-thema="special"] .karte:nth-of-type(even) {
+  border-color: var(--neon3);
+  border-radius: 0 20px 0 20px;
+  box-shadow: 6px 6px 0 var(--akzent);
+}
+:root[data-thema="special"] .zahlen { gap: 12px; }
+:root[data-thema="special"] .zahlen div { border-width: 3px; padding: 10px 6px; }
+:root[data-thema="special"] .zahlen div:nth-child(1) {
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 48px 48px;
+  border-color: #050508;
+  box-shadow: 5px 5px 0 var(--neon2);
+  transform: rotate(-2deg);
+}
+:root[data-thema="special"] .zahlen div:nth-child(1) b,
+:root[data-thema="special"] .zahlen div:nth-child(1) .klein { color: #050508; text-shadow: none; font-weight: 700; }
+:root[data-thema="special"] .zahlen div:nth-child(2) {
+  background-color: var(--neon2);
+  background-image: var(--ink-speckle);
+  background-size: 48px 48px;
+  border-color: #050508;
+  border-radius: 24px;
+  box-shadow: 5px 5px 0 var(--neon3);
+  transform: rotate(1.5deg);
+}
+:root[data-thema="special"] .zahlen div:nth-child(2) b,
+:root[data-thema="special"] .zahlen div:nth-child(2) .klein { color: #FFFFFF; text-shadow: 2px 2px 0 #050508; }
+:root[data-thema="special"] .zahlen div:nth-child(3) {
+  border-color: var(--neon3);
+  border-radius: 0 20px 0 20px;
+  box-shadow: 5px 5px 0 var(--akzent);
+  transform: rotate(-1.2deg);
+}
+:root[data-thema="special"] .zahlen b {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--neon3);
+  text-shadow: 2px 2px 0 var(--neon2);
+}
+:root[data-thema="special"] .sieg,
+:root[data-thema="special"] .sieg small {
+  background-color: var(--akzent);
+  background-image: var(--ink-speckle);
+  background-size: 40px 40px;
+  color: var(--auf-akzent);
+}
+:root[data-thema="special"] nav {
+  background: #050508;
+  border-top: 4px solid var(--akzent);
+  box-shadow: 0 -4px 0 var(--neon2);
+}
+:root[data-thema="special"] input,
+:root[data-thema="special"] textarea {
+  border-width: 2.5px;
+  box-shadow: 4px 4px 0 var(--neon3);
+}
+:root[data-thema="special"] .halten.aktiv { color: #FFFFFF; }
+:root[data-thema="special"] .farbe.an.fU,
+:root[data-thema="special"] .farbe.an.fB,
+:root[data-thema="special"] .farbe.an.fR,
+:root[data-thema="special"] .farbe.an.fG { color: #FFFFFF; }
 * { box-sizing: border-box; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { height: 100dvh; margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); font: 19px/1.4 'Space Grotesk', system-ui, sans-serif; }
