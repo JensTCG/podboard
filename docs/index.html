@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <script>try {
+    const t = JSON.parse(localStorage.getItem('podboard.thema'));
+    if (t) document.documentElement.dataset.thema = t;
+  } catch {}</script>
+  <title>Podboard</title>
+  <meta name="description" content="Magic-Partien (Commander und Pauper) schnell auf dem Handy erfassen und auswerten.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2">
+</head>
+<body>
+  <header>
+    <span id="titel">Podboard</span>
+    <span>
+      <button class="klein-btn" data-aktion="neu">Neu</button>
+      <button class="klein-btn" data-aktion="einstellungen" aria-label="Einstellungen">⚙︎</button>
+    </span>
+    <i id="fortschritt" aria-hidden="true"></i>
+  </header>
+  <div id="sync" role="status" hidden></div>
+  <main id="inhalt"></main>
+  <nav id="nav">
+    <p id="meldung" role="status"></p>
+    <div id="knoepfe"></div>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>
