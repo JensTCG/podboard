@@ -13,7 +13,7 @@ const NEUIGKEITEN = {};
 const $ = q => document.querySelector(q);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const URL_MUSTER = /^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/;
-// Die Pokémon-Sammlung liegt auf derselben Adresse (jenstcg.github.io) und teilt sich den Speicher: deshalb „podboard.“ vor jedem Namen.
+// Die Pokémon-Sammlung liegt auf derselben Adresse (nurjens.github.io) und teilt sich den Speicher: deshalb „podboard.“ vor jedem Namen.
 const lese = k => { try { return JSON.parse(localStorage.getItem('podboard.' + k)); } catch { return null; } };
 const merke = (k, v) => localStorage.setItem('podboard.' + k, JSON.stringify(v));
 // Antwort von doGet. Fehlt eine Liste, stürzt die App beim Start ab (leere Seite) – dann lieber neu laden lassen.

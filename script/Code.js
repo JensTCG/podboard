@@ -107,7 +107,7 @@ function speichereUrl(url) {
   eigenschaften_().setProperty('URL', url);
 }
 
-const APP_URL = 'https://jenstcg.github.io/podboard/';
+const APP_URL = 'https://nurjens.github.io/podboard/';
 
 function einrichten() {
   woechentlichEinrichten_(); // auch in jeder Kopie: Commander-Liste hält sich selbst aktuell
